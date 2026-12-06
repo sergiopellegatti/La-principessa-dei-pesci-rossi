@@ -1512,7 +1512,7 @@ function leaveMusic(win,who){const M=S.mu;let msg;
 
 /* ---------- rendering ---------- */
 const cv=$("game");let cx=cv.getContext("2d");const PS0=.8;let _off=null,_offCx=null,_mainCx=null;
-function perspOn(){return _fitH>0&&VHt<_fitH+3.85}
+function perspOn(){return _fitH>0&&VHt<_fitH+3.85&&!(S&&S.lvl===6)}
 function unwarpXY(x,y){const r=cv.getBoundingClientRect();let lx=x-r.left,ly=y-r.top;if(perspOn()){const v=ly/r.height,s=PS0+(1-PS0)*v;lx=(lx-r.width/2)/s+r.width/2}return[lx,ly]}
 function beginPersp(){if(!perspOn())return false;if(!_off){_off=document.createElement("canvas");_offCx=_off.getContext("2d")}_off.width=cv.width;_off.height=cv.height;_mainCx=cx;cx=_offCx;cx.setTransform(1,0,0,1,0,0);return true}
 function endPersp(on){if(!on)return;const c=_mainCx;cx=c;const W=cv.width,H=cv.height,bg=(S&&LV[S.lvl]&&LV[S.lvl].top)||"#120c2a";c.setTransform(1,0,0,1,0,0);c.fillStyle=bg;c.fillRect(0,0,W,H);const st=2;for(let y=0;y<H;y+=st){const v=(y+st/2)/H,s=PS0+(1-PS0)*v,dw=W*s,dx=(W-dw)/2;c.drawImage(_off,0,y,W,st,dx,y,dw,st)}}const dpr=Math.min(2,window.devicePixelRatio||1);
