@@ -283,8 +283,8 @@ kbd{font:600 12px var(--fd);background:rgba(255,255,255,.12);border-radius:6px;p
     <h3>Comandi da tastiera</h3>
     <table><tr><th>Azione</th><th>Tasti</th></tr>
     <tr><td>Muoversi</td><td><kbd>WASD</kbd> o frecce</td></tr>
-    <tr><td>Scegliere l'arma</td><td><kbd>1</kbd> asciugamano · <kbd>2</kbd> saponette · <kbd>3</kbd> chewing-gum · <kbd>Q</kbd> la successiva</td></tr>
-    <tr><td>Attaccare</td><td><kbd>Spazio</kbd> o <kbd>J</kbd> (tieni premuto)<br>Negozio di musica e fast food: <kbd>1</kbd> asciugamano, <kbd>2</kbd> saponetta, <kbd>3</kbd> chewing-gum (tieni premuto)</td></tr>
+    <tr><td>Scegliere l'arma</td><td><kbd>Z</kbd> asciugamano · <kbd>X</kbd> saponette · <kbd>C</kbd> chewing-gum · <kbd>Q</kbd> la successiva</td></tr>
+    <tr><td>Attaccare</td><td><kbd>Spazio</kbd> o <kbd>J</kbd> (tieni premuto)</td></tr>
     <tr><td>Stato della squadra</td><td><kbd>F</kbd></td></tr>
     <tr><td>Pausa</td><td><kbd>P</kbd> o <kbd>Esc</kbd></td></tr></table>
     <p>Raccogliere, consegnare e prendere le cose avviene da solo, basta passarci sopra o accanto. La freccia gialla indica sempre il prossimo obiettivo; in alto c'è la missione del livello.</p>
@@ -315,7 +315,7 @@ kbd{font:600 12px var(--fd);background:rgba(255,255,255,.12);border-radius:6px;p
     <li><b>Frecce / joystick</b>: orientano la canna (la riga tratteggiata mostra dove andrà l'amo). <b>Pulsante asciugamano</b> (qui con l'amo): lancia l'amo.</li>
     <li>I pesci finiscono nel cesto accanto a te: più sono grandi, più valgono. Attenzione a cosa abbocca: la <b>murena</b> dà la scossa (−15 energia), il <b>topo</b> mangia la pappa del pesce rosso, lo <b>scarpone</b> toglie poca energia (−5), la <b>lattina di pelati</b> un po' di più (−10).</li>
     <li>Arrivano i <b>gatti</b> a rubare i pesci dal cesto: il pulsante saponetta (qui «Sciò») li scaccia e se ne avevano già preso uno lo riporta nel cesto.</li>
-    <li>Il pulsante chewing-gum (qui «Esci») ti fa uscire nella hall vendendo tutti i pesci del cesto. Da tastiera: <kbd>3</kbd> esce.</li></ul>
+    <li>Il pulsante chewing-gum (qui «Esci») ti fa uscire nella hall vendendo tutti i pesci del cesto. Da tastiera: <kbd>C</kbd> esce.</li></ul>
     <h3>Monete, negozio, vite ed energia</h3>
     <ul><li>Le monete si trovano a terra, cadono dai mostri sconfitti e sono nascoste dentro piante, scaffali, appendiabiti e acquari: colpiteli per farle uscire.</li>
     <li>In ogni negozio c'è una <b>cassa</b>: fermatevi davanti e si apre <b>Tutto a Tutti Pure i Tetti</b>, dove le monete servono per potenziare le armi e comprare munizioni, pappa e acqua per il pesce, pozioni, merende e vite. Mentre comprate i mostri non vi toccano.</li>
@@ -1511,9 +1511,13 @@ function leaveMusic(win,who){const M=S.mu;let msg;
  S.muCool=45;S.mu=null;toast(msg||"Concerto finito",5);enterArea(0)}
 
 /* ---------- rendering ---------- */
-const cv=$("game"),cx=cv.getContext("2d");const dpr=Math.min(2,window.devicePixelRatio||1);
+const cv=$("game");let cx=cv.getContext("2d");const PS0=.8;let _off=null,_offCx=null,_mainCx=null;
+function perspOn(){return _fitH>0&&VHt<_fitH+3.85}
+function unwarpXY(x,y){const r=cv.getBoundingClientRect();let lx=x-r.left,ly=y-r.top;if(perspOn()){const v=ly/r.height,s=PS0+(1-PS0)*v;lx=(lx-r.width/2)/s+r.width/2}return[lx,ly]}
+function beginPersp(){if(!perspOn())return false;if(!_off){_off=document.createElement("canvas");_offCx=_off.getContext("2d")}_off.width=cv.width;_off.height=cv.height;_mainCx=cx;cx=_offCx;cx.setTransform(1,0,0,1,0,0);return true}
+function endPersp(on){if(!on)return;const c=_mainCx;cx=c;const W=cv.width,H=cv.height,bg=(S&&LV[S.lvl]&&LV[S.lvl].top)||"#120c2a";c.setTransform(1,0,0,1,0,0);c.fillStyle=bg;c.fillRect(0,0,W,H);const st=2;for(let y=0;y<H;y+=st){const v=(y+st/2)/H,s=PS0+(1-PS0)*v,dw=W*s,dx=(W-dw)/2;c.drawImage(_off,0,y,W,st,dx,y,dw,st)}}const dpr=Math.min(2,window.devicePixelRatio||1);
 let VWt=11,VHt=13,scale=1;
-let _fitH=-1;function resize(){if(typeof ringHome==='function')try{ringHome()}catch(e){}const w=cv.clientWidth||400,h=cv.clientHeight||700;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const LH=(typeof S!=="undefined"&&S&&S.W<=12&&S.H)||0;const tp=Math.max(24,Math.min(64,w/11,h/8,LH?h/(LH+3.8):99));_fitH=LH;VWt=w/tp;VHt=h/tp;scale=tp*dpr/TS}
+let _fitH=-1;function resize(){if(!_off){_off=document.createElement("canvas");_offCx=_off.getContext("2d")}const w=cv.clientWidth||400,h=cv.clientHeight||700;cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);const LH=(typeof S!=="undefined"&&S&&S.W<=12&&S.H)||0;const tp=Math.max(24,Math.min(64,w/11,h/8,LH?h/(LH+3.8):99));_fitH=LH;VWt=w/tp;VHt=h/tp;scale=tp*dpr/TS}
 const ro=new ResizeObserver(resize);ro.observe(cv);
 let role=null,SC=null,scKey="";const VIEW={camX:0,camY:0};const SS=2;
 const RP={},FX={pt:[],fl:[],dead:[],sw:{},flash:{},booms:[],warn:[],myFlash:-1e4};
@@ -1613,11 +1617,11 @@ function frame(t){requestAnimationFrame(frame);if(typeof S!=="undefined"&&S&&S.H
   if(role==="host"){netAcc+=dt;if(netAcc>=.066){netAcc=0;sendSnap()}}}
  syncUI();drawPosterLoop(t);
  if(!S)return;
- if(S.lvl===6){drawScene(t,dt);return}
+ if(S.lvl===6){const pp=beginPersp();drawScene(t,dt);endPersp(pp);return}
  if(scKey!==S.lvl+":"+S.gv)buildStatic();
  const now=performance.now(),m=meP(),k=Math.min(1,dt*(role==="guest"?14:22));
  const rp=o=>{let r=RP[o.id];if(!r||dist(r.x,r.y,o.x,o.y)>3)r=RP[o.id]={x:o.x,y:o.y};r.x+=(o.x-r.x)*k;r.y+=(o.y-r.y)*k;return r};
- const c=cx;c.setTransform(1,0,0,1,0,0);c.fillStyle=LV[S.lvl].top||"#120c2a";c.fillRect(0,0,cv.width,cv.height);
+ const _pp=beginPersp();const c=cx;c.setTransform(1,0,0,1,0,0);c.fillStyle=LV[S.lvl].top||"#120c2a";c.fillRect(0,0,cv.width,cv.height);
  let mr=m?rp(m):{x:S.spawn[0],y:S.spawn[1]};if(S.lvl===7&&m&&m.kh!=null){const tx=Math.cos(m.kh)*Math.min(3.2,(m.ks||0)*.45),ty=Math.sin(m.kh)*Math.min(3.2,(m.ks||0)*.45);VIEW.lx=(VIEW.lx||0)+(tx-(VIEW.lx||0))*Math.min(1,dt*3);VIEW.ly=(VIEW.ly||0)+(ty-(VIEW.ly||0))*Math.min(1,dt*3);mr={x:mr.x+VIEW.lx,y:mr.y+VIEW.ly}}
  const padT=1.2,padB=2.6,padR=2;let camX=S.W<=VWt?(S.W-VWt)/2:cl(mr.x-VWt/2,-.2,S.W-VWt+padR),camY=S.H+padT+padB<=VHt?(S.H-VHt)/2+ (padB-padT)/2:cl(mr.y-VHt/2,-padT,S.H-VHt+padB);
  VIEW.camX=camX;VIEW.camY=camY;c.setTransform(scale,0,0,scale,-camX*TS*scale,-camY*TS*scale);
@@ -1705,6 +1709,7 @@ function frame(t){requestAnimationFrame(frame);if(typeof S!=="undefined"&&S&&S.H
  c.setTransform(1,0,0,1,0,0);
  const fp=(now-FX.myFlash)/350;if(fp<1){c.fillStyle=rg(c,cv.width/2,cv.height/2,cv.height*.2,cv.height*.8,"rgba(255,40,60,0)",`rgba(255,40,60,${.4*(1-fp)})`);c.fillRect(0,0,cv.width,cv.height)}
  if(m&&m.fish&&(m.fish.food<=0||m.fish.water<=0)){c.fillStyle=`rgba(255,154,46,${.12+.08*Math.sin(t/200)})`;c.fillRect(0,0,cv.width,cv.height)}
+ endPersp(_pp);
 }
 const TRAIL={};
 function cartChain(c,p,r,list,t){const n=p.carts|0,T=TRAIL[p.id]||(TRAIL[p.id]=[]);T.length=n;
@@ -2576,7 +2581,7 @@ function helpGo(i){helpInit();hPage=cl(i,0,HCH.length-1);const bd=$("hBody");bd.
 const KEY={};let atkBtn=false,atkKey=false,JV={x:0,y:0},jid=null,jcx=0,jcy=0;
 const joy=$("joy"),ring=$("ring"),knob=$("knob");
 function ringHome(){ring.style.left="84px";ring.style.top=(joy.clientHeight-84)+"px";knob.style.transform="";JV={x:0,y:0}}
-function tapFish(x,y){if(!S||S.phase!=="play"||S.lvl===6)return false;const r=cv.getBoundingClientRect(),wx=(x-r.left)/r.width*VWt+VIEW.camX,wy=(y-r.top)/r.height*VHt+VIEW.camY,me=meP(),fr=me&&(RP["fish"+me.id]||me.fish);if(!fr)return false;
+function tapFish(x,y){if(!S||S.phase!=="play"||S.lvl===6)return false;const r=cv.getBoundingClientRect(),U=unwarpXY(x,y),wx=U[0]/r.width*VWt+VIEW.camX,wy=U[1]/r.height*VHt+VIEW.camY,me=meP(),fr=me&&(RP["fish"+me.id]||me.fish);if(!fr)return false;
  if(dist(wx,wy,fr.x,fr.y-.1)<.95){openStat();return true}return false}
 joy.addEventListener("pointerdown",e=>{e.preventDefault();if(tapFish(e.clientX,e.clientY))return;jid=e.pointerId;jT0=performance.now();jMax=0;try{joy.setPointerCapture(jid)}catch(_){}const r=joy.getBoundingClientRect();jcx=e.clientX;jcy=e.clientY;ring.style.left=(e.clientX-r.left)+"px";ring.style.top=(e.clientY-r.top)+"px"});
 joy.addEventListener("pointermove",e=>{if(e.pointerId!==jid)return;let dx=e.clientX-jcx,dy=e.clientY-jcy;const m=Math.hypot(dx,dy),R=46;jMax=Math.max(jMax,m);if(m>R){dx*=R/m;dy*=R/m}knob.style.transform=`translate(${dx}px,${dy}px)`;JV={x:dx/R,y:dy/R}});
@@ -2599,16 +2604,14 @@ addEventListener("keydown",e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return
  if(!$("ovHelp").hidden&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){helpGo(hPage+(e.key==="ArrowRight"?1:-1));e.preventDefault();return}
  if(anyOpen())return;
  KEY[e.code]=1;if(S&&(S.lvl===9||S.lvl===10)&&!e.repeat&&(e.code==="ArrowDown"||e.code==="KeyS"||e.code==="KeyE"))tapN++;
- if(S&&(S.lvl===9||S.lvl===10)&&(e.code==="Digit1"||e.code==="Digit2"||e.code==="Digit3")){if(!e.repeat){IN[LI()].wsel=+e.code.slice(5)-1;atkKey=true;pulse=performance.now()+180}e.preventDefault();return}
+ if(!e.ctrlKey&&!e.metaKey&&(e.code==="KeyZ"||e.code==="KeyX"||e.code==="KeyC")){if(!e.repeat){IN[LI()].wsel={KeyZ:0,KeyX:1,KeyC:2}[e.code];atkKey=true;pulse=performance.now()+180}e.preventDefault();return}
  if(S&&(S.lvl===9||S.lvl===10)&&(e.code==="Space"||e.code==="KeyJ")){e.preventDefault();return}
- if(S&&S.lvl===6){if(e.code==="Space"||e.code==="KeyJ"||e.code==="Digit1"){IN[LI()].wsel=0;atkKey=e.code!=="Digit1";if(e.code==="Digit1")pulse=performance.now()+180;e.preventDefault();return}
-  if(e.code==="Digit2"||e.code==="Digit3"){IN[LI()].wsel=e.code==="Digit2"?1:2;pulse=performance.now()+180;return}}
+ if(S&&S.lvl===6){if(e.code==="Space"||e.code==="KeyJ"){IN[LI()].wsel=0;atkKey=true;e.preventDefault();return}}
  if(e.code==="Space"||e.code==="KeyJ"){atkKey=true;e.preventDefault()}
- else if(e.code==="Digit1"||e.code==="Digit2"||e.code==="Digit3")IN[LI()].wsel=+e.code.slice(5)-1;
  else if(e.code==="KeyQ"&&!e.repeat){const p=meP();IN[LI()].wsel=((p?p.w:IN[LI()].wsel)+1)%3}
  else if(e.code==="KeyF")openStat();
  if(e.code.startsWith("Arrow"))e.preventDefault()});
-addEventListener("keyup",e=>{KEY[e.code]=0;if(e.code==="Space"||e.code==="KeyJ"||e.code==="Digit1"||e.code==="Digit2"||e.code==="Digit3")atkKey=false});
+addEventListener("keyup",e=>{KEY[e.code]=0;if(e.code==="Space"||e.code==="KeyJ"||e.code==="KeyZ"||e.code==="KeyX"||e.code==="KeyC")atkKey=false});
 addEventListener("blur",()=>{for(const k in KEY)KEY[k]=0;atkKey=atkBtn=false});
 document.addEventListener("pointerdown",()=>auInit(),{capture:true});
 let sendT=0,pulse=0;
